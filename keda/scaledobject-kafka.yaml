@@ -1,0 +1,20 @@
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: kafka-consumer
+  namespace: default
+spec:
+  scaleTargetRef:
+    name: event-processor
+  pollingInterval: 15
+  cooldownPeriod: 60
+  minReplicaCount: 2
+  maxReplicaCount: 30
+  triggers:
+    - type: kafka
+      metadata:
+        bootstrapServers: kafka-cluster:9092
+        consumerGroup: capacity-manager
+        topic: order-events
+        lagThreshold: "100"
+        offsetResetPolicy: latest

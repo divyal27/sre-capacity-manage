@@ -1,0 +1,47 @@
+{
+  "title": "SRE Capacity Manager — Cost Dashboard",
+  "version": 1,
+  "panels": [
+    {
+      "title": "Monthly Spend by Service",
+      "type": "barchart",
+      "datasource": "Kubecost",
+      "targets": [
+        {
+          "query": "sum(container_cost) by (namespace, label_app)",
+          "format": "time_series"
+        }
+      ]
+    },
+    {
+      "title": "Idle vs Allocated Cost",
+      "type": "gauge",
+      "datasource": "Kubecost",
+      "targets": [
+        {
+          "query": "sum(kubecost_cluster_idle) / sum(kubecost_total_allocated) * 100"
+        }
+      ]
+    },
+    {
+      "title": "Cost per Request",
+      "type": "stat",
+      "datasource": "Prometheus",
+      "targets": [
+        {
+          "query": "sum(rate(container_cost_total[5m])) / sum(rate(http_requests_total[5m]))"
+        }
+      ]
+    },
+    {
+      "title": "Deployment Cost Trend (30d)",
+      "type": "timeseries",
+      "datasource": "Kubecost",
+      "targets": [
+        {
+          "query": "sum(container_cost) by (deployment)"
+        }
+      ]
+    }
+  ]
+}

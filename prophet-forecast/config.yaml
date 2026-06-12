@@ -1,0 +1,26 @@
+prometheus:
+  server_url: "http://prometheus-server.monitoring:9090"
+  query: 'sum(rate(http_requests_total{endpoint="/orders",status="2xx"}[5m]))'
+  lookback_days: 30
+  step_minutes: 15
+
+forecast:
+  horizon_hours: 48
+  seasonality_mode: "multiplicative"
+  yearly_seasonality: true
+  weekly_seasonality: true
+  daily_seasonality: true
+  changepoint_prior_scale: 0.05
+  uncertainty_interval: 0.8
+
+pre_scaler:
+  target_deployment: "api-server"
+  target_namespace: "default"
+  lead_time_minutes: 15
+  min_replicas: 2
+  max_replicas: 25
+  scale_up_threshold_percent: 20
+
+output:
+  plot_dir: "/tmp/forecast_plots"
+  metrics_file: "/tmp/forecast_metrics.json"

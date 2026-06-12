@@ -1,0 +1,20 @@
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: prometheus-scaler
+  namespace: default
+spec:
+  scaleTargetRef:
+    name: api-server
+  pollingInterval: 15
+  cooldownPeriod: 60
+  minReplicaCount: 3
+  maxReplicaCount: 25
+  triggers:
+    - type: prometheus
+      metadata:
+        serverAddress: http://prometheus-server.monitoring:9090
+        metricName: orders_per_second
+        query: |
+          sum(rate(http_requests_total{endpoint="/orders", status="2xx"}[2m]))
+        threshold: "200"

@@ -1,0 +1,52 @@
+{
+  "title": "Cost per Service — Kubecost",
+  "version": 1,
+  "panels": [
+    {
+      "title": "Allocation by Namespace",
+      "type": "piechart",
+      "datasource": "Kubecost",
+      "targets": [
+        {
+          "query": "sum(container_cost) by (namespace)"
+        }
+      ]
+    },
+    {
+      "title": "Efficiency Score",
+      "type": "stat",
+      "datasource": "Kubecost",
+      "targets": [
+        {
+          "query": "kubecost_efficiency_score"
+        }
+      ]
+    },
+    {
+      "title": "Idle Resources Heatmap",
+      "type": "heatmap",
+      "datasource": "Prometheus",
+      "targets": [
+        {
+          "query": "sum(kube_pod_container_resource_requests{unit=\"millicores\"}) - sum(rate(node_cpu_seconds_total[5m]))"
+        }
+      ]
+    },
+    {
+      "title": "Spend vs Traffic (7d)",
+      "type": "timeseries",
+      "datasource": "Prometheus",
+      "targets": [
+        {
+          "query": "sum(rate(container_cost_total[1d]))",
+          "legendFormat": "Daily Spend"
+        },
+        {
+          "query": "sum(rate(http_requests_total[1d]))",
+          "legendFormat": "Daily Requests",
+          "yaxis": 2
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "title": "Capacity & Forecasting Dashboard",
+  "version": 1,
+  "panels": [
+    {
+      "title": "Current vs Predicted Load",
+      "type": "timeseries",
+      "datasource": "Prometheus",
+      "targets": [
+        {
+          "query": "sum(rate(http_requests_total{endpoint=\"/orders\",status=\"2xx\"}[5m]))",
+          "legendFormat": "Actual"
+        },
+        {
+          "query": "forecast_predicted_load",
+          "legendFormat": "Predicted (Prophet)"
+        }
+      ]
+    },
+    {
+      "title": "HPA Replica Count",
+      "type": "timeseries",
+      "datasource": "Prometheus",
+      "targets": [
+        {
+          "query": "kube_horizontalpodautoscaler_spec_target_replicas",
+          "legendFormat": "Target"
+        },
+        {
+          "query": "kube_horizontalpodautoscaler_status_current_replicas",
+          "legendFormat": "Current"
+        }
+      ]
+    },
+    {
+      "title": "RabbitMQ Queue Depth",
+      "type": "timeseries",
+      "datasource": "Prometheus",
+      "targets": [
+        {
+          "query": "rabbitmq_queue_messages{queue=\"orders\"}",
+          "legendFormat": "Queue: {{queue}}"
+        }
+      ]
+    },
+    {
+      "title": "Kafka Consumer Lag",
+      "type": "timeseries",
+      "datasource": "Prometheus",
+      "targets": [
+        {
+          "query": "kafka_consumer_lag{consumer_group=\"capacity-manager\"}",
+          "legendFormat": "Lag: {{topic}}"
+        }
+      ]
+    }
+  ]
+}

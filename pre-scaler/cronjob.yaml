@@ -1,0 +1,74 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: pre-scaler
+  namespace: default
+spec:
+  schedule: "*/15 * * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          serviceAccountName: pre-scaler
+          containers:
+            - name: pre-scaler
+              image: python:3.11-slim
+              command:
+                - python
+                - /app/pre-scale-hook.py
+              env:
+                - name: PROMETHEUS_URL
+                  value: "http://prometheus-server.monitoring:9090"
+                - name: TARGET_DEPLOYMENT
+                  value: "api-server"
+                - name: TARGET_NAMESPACE
+                  value: "default"
+                - name: LEAD_TIME_MINUTES
+                  value: "15"
+                - name: MIN_REPLICAS
+                  value: "2"
+                - name: MAX_REPLICAS
+                  value: "25"
+                - name: SCALE_UP_THRESHOLD_PCT
+                  value: "20"
+              volumeMounts:
+                - name: forecast-output
+                  mountPath: /tmp/forecast_metrics.json
+                  subPath: forecast_metrics.json
+          volumes:
+            - name: forecast-output
+              emptyDir: {}
+          restartPolicy: OnFailure
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: pre-scaler
+  namespace: default
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: pre-scaler
+  namespace: default
+rules:
+  - apiGroups: ["apps"]
+    resources: ["deployments/scale"]
+    verbs: ["get", "patch", "update"]
+  - apiGroups: ["autoscaling"]
+    resources: ["horizontalpodautoscalers"]
+    verbs: ["get", "patch", "update"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: pre-scaler
+  namespace: default
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: pre-scaler
+subjects:
+  - kind: ServiceAccount
+    name: pre-scaler
+    namespace: default
